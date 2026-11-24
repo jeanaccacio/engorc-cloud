@@ -252,7 +252,10 @@
   .doc-impressao .quadro-resumo{ margin-top:16px; }
   .doc-impressao .quadro-resumo table{ width:60%; }
   .doc-impressao .observacoes{ font-size:10px; margin-top:16px; color:#333; }
-  .doc-impressao .assinatura{ margin-top:50px; text-align:center; font-size:11px; }
+  .doc-impressao .bloco-fechamento{ break-inside:avoid; page-break-inside:avoid; }
+  .doc-impressao .assinatura{ margin-top:50px; text-align:center; font-size:11px; break-inside:avoid; page-break-inside:avoid; }
+  /* a assinatura nunca se separa: linha, nome e CREA ficam na mesma página (se não couber, vai inteira para a próxima) */
+  .doc-impressao .assinatura .linha{ break-after:avoid; page-break-after:avoid; }
   .doc-impressao .assinatura .linha{ border-top:1px solid #000; width:260px; margin:0 auto 4px; }
   .doc-impressao .bdi-quadro{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:10px; }
   .doc-impressao .bdi-quadro table{ width:100%; }
@@ -1635,9 +1638,26 @@ function infoObraImpressao(){
     </div>
   </div>`;
 }
+// Junta o "fechamento" do documento (observações, declarações, local/data e assinatura) num bloco que não se divide:
+// se não couber no fim da página, vai inteiro para a próxima — nunca fica só a assinatura sozinha numa página.
+function agruparFechamentoImpressao(area){
+  area.querySelectorAll('.assinatura').forEach(ass=>{
+    const grupo = [ass];
+    let ant = ass.previousElementSibling;
+    while(ant && (ant.classList.contains('observacoes') || (ant.tagName === 'TABLE' && ant.rows.length <= 3))){
+      grupo.unshift(ant); ant = ant.previousElementSibling;
+    }
+    if(grupo.length < 2) return;
+    const bloco = document.createElement('div');
+    bloco.className = 'bloco-fechamento';
+    ass.parentNode.insertBefore(bloco, grupo[0]);
+    grupo.forEach(el=>bloco.appendChild(el));
+  });
+}
 function dispararImpressao(html){
   aplicarTemaImpressao(document.getElementById('areaImpressao'));
   document.getElementById('areaImpressao').innerHTML = html;
+  agruparFechamentoImpressao(document.getElementById('areaImpressao'));
   document.getElementById('areaImpressao').classList.add('doc-ativo');
   setTimeout(()=>{ window.print(); }, 60);
 }
