@@ -275,6 +275,7 @@
   .doc-impressao tr.crono-total-doc td{ background:var(--pr-escuro,#0B3D66); color:#fff; font-weight:700; }
 
   @media print{
+    #toast, .toast{ display:none !important; }
     .topo, .abas, .aba-btn, .tela-apenas{ display:none !important; }
     .pagina{ display:none !important; }
     .impressao-apenas{ display:none !important; }
@@ -363,7 +364,9 @@
     <div class="pagina ativa" id="pagina-painel">
       <div class="cartao">
         <div class="cartao-cabecalho"><h2>Painel geral de obras e projetos</h2>
-          <button class="btn amber fino so-editor" onclick="novaObraDoPainel()">+ Nova obra</button></div>
+          <span style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn ghost fino" onclick="abrirRelatorioObras()">🖨️ Relatório de obras</button>
+            <button class="btn amber fino so-editor" onclick="novaObraDoPainel()">+ Nova obra</button></span></div>
         <div class="cartao-corpo">
           <div class="totais-barra" id="painelResumo" style="margin-top:0;justify-content:flex-start;"></div>
           <div class="filtros-painel">
