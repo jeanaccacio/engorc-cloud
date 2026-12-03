@@ -831,10 +831,12 @@ async function imprimirComposicoesSelecionadas(){
   const lista = []; const usados = new Set();
   gruposComItens().filter(g=>g.itens.length).forEach((g,gi)=>g.itens.forEach((it,li)=>{
     const c = mapa[it.itemId];
-    if(c && sel.has(it.itemId) && c.linhas && c.linhas.length && !usados.has(it.itemId)){
-      usados.add(it.itemId);
-      lista.push({ numero:`${gi+1}.${li+1}`, item:{ codigo:it.codigo, descricao:it.descricao, unidade:it.unidade, fonte:it.fonte }, c });
-    }
+    if(!c || !sel.has(it.itemId) || !c.linhas || !c.linhas.length) return;
+    // o mesmo código em vários grupos imprime UMA composição, com todos os números de item em que aparece
+    const jaListado = lista.find(x=>x.itemId===it.itemId);
+    if(jaListado){ jaListado.numero += '; ' + `${gi+1}.${li+1}`; return; }
+    usados.add(it.itemId);
+    lista.push({ itemId: it.itemId, numero:`${gi+1}.${li+1}`, item:{ codigo:it.codigo, descricao:it.descricao, unidade:it.unidade, fonte:it.fonte }, c });
   }));
   COMP_LISTA.filter(c=>sel.has(c.itemId) && !usados.has(c.itemId) && c.linhas && c.linhas.length)
     .sort((a,b)=>String((a.item&&a.item.codigo)||a.itemId).localeCompare(String((b.item&&b.item.codigo)||b.itemId), 'pt-BR', {numeric:true}))

@@ -1360,8 +1360,13 @@ async function adicionarItemOrcamento(itemId){
   const o = CURRENT_OBRA;
   if(o.grupos.length===0){ toast('Crie um grupo de serviço antes de adicionar itens.', true); return; }
   const item = ULTIMA_BUSCA.find(i=>i.id===itemId); if(!item) return;
-  if(o.itens.some(i=>i.itemId===itemId && !i.auto)){ toast('Este item já está no orçamento.'); return; }
-  const bdi = bdiDoGrupo(o, o.grupoAtivo || o.grupos[0]);
+  // O mesmo código pode aparecer em grupos diferentes (ex.: carga e descarga em Pavimentação e em Drenagem),
+  // cada um com a sua quantidade. No MESMO grupo, pergunta antes, para evitar linha repetida por engano.
+  const grupoDestino = o.grupoAtivo || o.grupos[0];
+  const mesmos = o.itens.filter(i=>i.itemId===itemId);
+  if(mesmos.some(i=>i.grupo===grupoDestino) &&
+     !confirm(`O código ${item.codigo} já está no grupo "${grupoDestino}".\n\nAdicionar outra linha com o mesmo código neste grupo?`)) return;
+  const bdi = bdiDoGrupo(o, grupoDestino);
   const base = custoPorRegime(item, o.regime);
   o.itens.push({
     itemId:item.id, fonte:item.fonte, codigo:item.codigo, descricao:item.descricao, unidade:item.unidade,
