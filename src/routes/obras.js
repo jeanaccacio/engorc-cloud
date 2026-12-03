@@ -19,14 +19,14 @@ function linhaParaObra(r){
 // Inclui o resumo para o Painel geral: acompanhamento (fase/checklists/prazos) e total orçado.
 router.get('/', autenticar, async (req, res) => {
   const { rows } = await pool.query(
-    `SELECT id, nome, tipo_obra, municipio, responsavel, criado_por_nome, atualizado_em,
-            extras->'fluxo' AS fluxo, extras->>'convenio' AS convenio, extras->>'valorInformado' AS valor_informado,
+    `SELECT id, nome, tipo_obra, municipio, orgao, processo, responsavel, criado_por_nome, atualizado_em,
+            extras->'fluxo' AS fluxo, extras->>'convenio' AS convenio, extras->>'convenioOutro' AS convenio_outro, extras->'contrato' AS contrato, extras->>'valorInformado' AS valor_informado,
             (SELECT COALESCE(SUM(CASE WHEN jsonb_typeof(i->'custoTotal') = 'number' THEN (i->>'custoTotal')::float8 ELSE 0 END), 0)
                FROM jsonb_array_elements(CASE WHEN jsonb_typeof(itens) = 'array' THEN itens ELSE '[]'::jsonb END) i) AS total
        FROM obras ORDER BY atualizado_em DESC`);
   res.json({ obras: rows.map(r => ({
-    id: r.id, nome: r.nome, tipoObra: r.tipo_obra, municipio: r.municipio, responsavel: r.responsavel,
-    criadoPorNome: r.criado_por_nome, atualizadoEm: r.atualizado_em,
+    id: r.id, nome: r.nome, tipoObra: r.tipo_obra, municipio: r.municipio, orgao: r.orgao || '', processo: r.processo || '', responsavel: r.responsavel,
+    convenioOutro: r.convenio_outro || '', contrato: r.contrato || null, criadoPorNome: r.criado_por_nome, atualizadoEm: r.atualizado_em,
     fluxo: r.fluxo || null, convenio: r.convenio || '', total: r.total || 0,
     valorInformado: parseFloat(r.valor_informado) || 0
   })) });
