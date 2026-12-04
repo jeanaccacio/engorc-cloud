@@ -106,6 +106,7 @@ function renderPainel(){
   document.getElementById('painelResumo').innerHTML = `
     <div class="t"><div class="lbl">Obras / projetos</div><div class="v">${lista.length}</div></div>
     <div class="t"><div class="lbl">Em andamento</div><div class="v">${andamento}</div></div>
+    <div class="t"><div class="lbl">Concluídas</div><div class="v" style="color:#9BD15A">${lista.length - andamento}</div></div>
     <div class="t"><div class="lbl">Atenção</div><div class="v" style="color:#E3C34A">${atencao}</div></div>
     <div class="t"><div class="lbl">Atrasadas</div><div class="v" style="color:#F08A7A">${atrasadas}</div></div>
     <div class="t hi"><div class="lbl">Orçado em andamento (c/ BDI)</div><div class="v">${fmtMoney(totalOrc)}</div></div>`;
